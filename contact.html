@@ -43,8 +43,8 @@
         <li><strong>邮箱：</strong><a href="mailto:Yinquwen@hotmail.com">Yinquwen@hotmail.com</a></li>
         <li><strong>GitHub：</strong><a href="https://github.com/Awen89793" target="_blank">Awen89793</a></li>
         <li><strong>微信：</strong><a href="javascript:void(0);" id="copy-wechat" data-clipboard-text="Awen18127604795">Awen18127604795 (点击复制并打开微信)</a></li>
-        <li><strong>QQ: </strong>3153721700</li>
-        <li><strong>B站:休比-文A</li>
+        <li><strong>QQ：</strong>3153721700</li>
+        <li><strong>B站：</strong>休比-文A</li>
       </ul>
     </div>
 
@@ -55,8 +55,7 @@
   </main>
 
   <footer class="reveal">
-    <p>© 2026 Awen 的个人网站
-代码由github托管</p>
+    <p>© 2026 Awen 的个人网站<br>代码由 GitHub 托管</p>
   </footer>
 
   <script>
@@ -88,10 +87,8 @@
 
     function checkReveal() {
       const trigger = window.innerHeight * 0.92;
-
       revealElements.forEach((el, index) => {
         const top = el.getBoundingClientRect().top;
-
         if (top < trigger) {
           setTimeout(() => {
             el.classList.add('visible');
@@ -103,6 +100,46 @@
     window.addEventListener('scroll', checkReveal);
     window.addEventListener('load', checkReveal);
 
+    // ===== 微信：点击复制并唤起 =====
+    document.getElementById('copy-wechat').addEventListener('click', function () {
+      const wechatId = this.getAttribute('data-clipboard-text');
+
+      // 1. 优先尝试现代 Clipboard API（需要 HTTPS 环境）
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(wechatId).then(() => {
+          handleSuccess();
+        }).catch(() => {
+          fallbackCopy(wechatId);
+        });
+      } else {
+        fallbackCopy(wechatId);
+      }
+
+      // 备用复制方案（兼容所有浏览器）
+      function fallbackCopy(text) {
+        const input = document.createElement('input');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.value = text;
+        input.select();
+        try {
+          document.execCommand('copy');
+          handleSuccess();
+        } catch (err) {
+          alert('复制失败，请手动长按复制：' + text);
+        }
+        document.body.removeChild(input);
+      }
+
+      // 复制成功后的统一处理
+      function handleSuccess() {
+        alert('微信号已复制！正在尝试打开微信，请在微信中粘贴搜索。');
+        setTimeout(() => {
+          window.location.href = 'weixin://';
+        }, 300);
+      }
+    });
   </script>
 </body>
 </html>
