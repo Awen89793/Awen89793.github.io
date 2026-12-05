@@ -42,9 +42,15 @@
       <ul class="contact-list">
         <li><strong>邮箱：</strong><a href="mailto:Yinquwen@hotmail.com">Yinquwen@hotmail.com</a></li>
         <li><strong>GitHub：</strong><a href="https://github.com/Awen89793" target="_blank">Awen89793</a></li>
+        
+        <!-- 微信：点击复制并唤起 -->
         <li><strong>微信：</strong><a href="javascript:void(0);" id="copy-wechat" data-clipboard-text="Awen18127604795">Awen18127604795 (点击复制并打开微信)</a></li>
-        <li><strong>QQ：</strong>3153721700</li>
-        <li><strong>B站：</strong>休比-文A</li>
+        
+        <!-- QQ：点击复制并唤起 -->
+        <li><strong>QQ：</strong><a href="javascript:void(0);" id="copy-qq" data-clipboard-text="3153721700">3153721700 (点击复制并打开QQ)</a></li>
+        
+        <!-- B站：点击跳转主页 (请将下方链接替换为你真实的B站主页链接) -->
+        <li><strong>B站：</strong><a href="https://space.bilibili.com/你的UID" target="_blank">休比-文A (点击访问主页)</a></li>
       </ul>
     </div>
 
@@ -59,6 +65,7 @@
   </footer>
 
   <script>
+    // ===== 侧边栏控制代码 =====
     const menuToggle = document.querySelector('.menu-toggle');
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.querySelector('.sidebar-overlay');
@@ -83,8 +90,8 @@
 
     overlay.addEventListener('click', closeSidebar);
 
+    // ===== 滚动动画代码 =====
     const revealElements = document.querySelectorAll('.reveal');
-
     function checkReveal() {
       const trigger = window.innerHeight * 0.92;
       revealElements.forEach((el, index) => {
@@ -96,50 +103,67 @@
         }
       });
     }
-
     window.addEventListener('scroll', checkReveal);
     window.addEventListener('load', checkReveal);
 
-    // ===== 微信：点击复制并唤起 =====
+    // ===== 通用复制与唤起逻辑 =====
+    
+    // 1. 微信点击事件
     document.getElementById('copy-wechat').addEventListener('click', function () {
-      const wechatId = this.getAttribute('data-clipboard-text');
+      const id = this.getAttribute('data-clipboard-text');
+      handleCopyAndOpen(id, 'weixin://', '微信');
+    });
 
-      // 1. 优先尝试现代 Clipboard API（需要 HTTPS 环境）
+    // 2. QQ点击事件
+    document.getElementById('copy-qq').addEventListener('click', function () {
+      const id = this.getAttribute('data-clipboard-text');
+      // 判断设备类型，使用对应的 QQ URL Scheme
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const scheme = isMobile 
+        ? 'mqq://im/chat?chat_type=wpa&uin=' + id + '&version=1&src_type=web' 
+        : 'tencent://message/?uin=' + id + '&Site=个人网站&Menu=yes';
+        
+      handleCopyAndOpen(id, scheme, 'QQ');
+    });
+
+    // 封装的复制与唤起函数
+    function handleCopyAndOpen(text, scheme, appName) {
+      // 优先尝试现代 Clipboard API
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(wechatId).then(() => {
-          handleSuccess();
+        navigator.clipboard.writeText(text).then(() => {
+          showSuccessAndOpen(text, scheme, appName);
         }).catch(() => {
-          fallbackCopy(wechatId);
+          fallbackCopy(text, scheme, appName);
         });
       } else {
-        fallbackCopy(wechatId);
+        fallbackCopy(text, scheme, appName);
       }
+    }
 
-      // 备用复制方案（兼容所有浏览器）
-      function fallbackCopy(text) {
-        const input = document.createElement('input');
-        input.style.position = 'fixed';
-        input.style.opacity = '0';
-        document.body.appendChild(input);
-        input.value = text;
-        input.select();
-        try {
-          document.execCommand('copy');
-          handleSuccess();
-        } catch (err) {
-          alert('复制失败，请手动长按复制：' + text);
-        }
-        document.body.removeChild(input);
+    // 备用复制方案
+    function fallbackCopy(text, scheme, appName) {
+      const input = document.createElement('input');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.value = text;
+      input.select();
+      try {
+        document.execCommand('copy');
+        showSuccessAndOpen(text, scheme, appName);
+      } catch (err) {
+        alert('复制失败，请手动长按复制：' + text);
       }
+      document.body.removeChild(input);
+    }
 
-      // 复制成功后的统一处理
-      function handleSuccess() {
-        alert('微信号已复制！正在尝试打开微信，请在微信中粘贴搜索。');
-        setTimeout(() => {
-          window.location.href = 'weixin://';
-        }, 300);
-      }
-    });
+    // 成功提示并唤起 App
+    function showSuccessAndOpen(text, scheme, appName) {
+      alert(appName + '号已复制！正在尝试打开 ' + appName + '，请在 ' + appName + ' 中粘贴搜索。');
+      setTimeout(() => {
+        window.location.href = scheme;
+      }, 300);
+    }
   </script>
 </body>
 </html>
