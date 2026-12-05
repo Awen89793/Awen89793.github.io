@@ -102,7 +102,23 @@
 
     window.addEventListener('scroll', checkReveal);
     window.addEventListener('load', checkReveal);
-    checkReveal();
+    checkReveal(); document.getElementById('copy-wechat').addEventListener('click', function() {
+     // 1. 获取微信号并复制到剪贴板
+     const wechatId = this.getAttribute('data-clipboard-text');
+    
+     // 使用现代浏览器的 Clipboard API
+     navigator.clipboard.writeText(wechatId).th en(() => {
+         alert('微信号已复制！正在尝试打开微信， 请在微信中粘贴搜索。');
+        
+         // 2. 唤起微信客户端
+         // 利用 URL Scheme 尝试拉起微信 App
+         window.location.href =      'weixin://'; 
+     }).catch(err => {
+         console.error('复制失败:', err);
+         alert('复制失败，请手动长按复制微信 .  号：' + wechatId);
+     });
+ });
+
   </script>
 </body>
 </html>
