@@ -327,28 +327,29 @@ function showToast(msg, ok){
 /* SECTION: copy-and-open */
 document.getElementById('copy-wechat').addEventListener('click', function(){
   const id = this.getAttribute('data-clipboard-text');
-  handleCopyAndOpen(id, 'weixin://', '微信');
+  handleCopyAndOpen(id, ['weixin://'], '微信');
 });
 document.getElementById('copy-qq').addEventListener('click', function(){
   const id = this.getAttribute('data-clipboard-text');
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  const scheme = isMobile
-    ? 'mqq://im/chat?chat_type=wpa&uin=' + id + '&version=1&src_type=web'
-    : 'tencent://message/?uin=' + id + '&Site=个人网站&Menu=yes';
-  handleCopyAndOpen(id, scheme, 'QQ');
+  // 移动端：先试 WPA 聊天直达，失败退回仅打开 QQ；桌面端：tencent 协议
+  const schemes = isMobile
+    ? ['mqqwpa://im/chat?chat_type=wpa&uin=' + id + '&version=1&src_type=web', 'mqq://']
+    : ['tencent://message/?uin=' + id + '&Site=个人网站&Menu=yes'];
+  handleCopyAndOpen(id, schemes, 'QQ');
 });
-function handleCopyAndOpen(text, scheme, appName){
+function handleCopyAndOpen(text, schemes, appName){
   if(navigator.clipboard && window.isSecureContext){
     navigator.clipboard.writeText(text).then(function(){
-      showSuccessAndOpen(scheme, appName);
+      showSuccessAndOpen(schemes, appName);
     }).catch(function(){
-      fallbackCopy(text, scheme, appName);
+      fallbackCopy(text, schemes, appName);
     });
   }else{
-    fallbackCopy(text, scheme, appName);
+    fallbackCopy(text, schemes, appName);
   }
 }
-function fallbackCopy(text, scheme, appName){
+function fallbackCopy(text, schemes, appName){
   const input = document.createElement('input');
   input.style.position = 'fixed';
   input.style.opacity = '0';
@@ -357,15 +358,42 @@ function fallbackCopy(text, scheme, appName){
   input.select();
   try{
     document.execCommand('copy');
-    showSuccessAndOpen(scheme, appName);
+    showSuccessAndOpen(schemes, appName);
   }catch(err){
     showToast('复制失败，请手动长按复制：' + text, false);
   }
   document.body.removeChild(input);
 }
-function showSuccessAndOpen(scheme, appName){
-  showToast(appName + '号已复制，正在尝试打开' + appName + '，请粘贴搜索', true);
-  setTimeout(function(){ window.location.href = scheme; }, 600);
+function showSuccessAndOpen(schemes, appName){
+  showToast(appName + '号已复制，正在尝试打开' + appName + '…', true);
+  setTimeout(function(){ tryOpenApp(schemes, appName); }, 400);
+}
+// 依次尝试唤起链接：页面成功切走则停止；1.5 秒内没切走就换下一个；全部失败给手动指引
+function tryOpenApp(schemes, appName){
+  let idx = 0;
+  function attempt(){
+    if(idx >= schemes.length){
+      showToast(appName + '号已复制，请手动打开' + appName + '，在搜索框粘贴添加', false);
+      return;
+    }
+    const scheme = schemes[idx++];
+    let opened = false;
+    function onHide(){
+      if(document.visibilityState === 'hidden'){ opened = true; }
+    }
+    function onBlur(){ opened = true; }
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onBlur);
+    window.addEventListener('blur', onBlur);
+    window.location.href = scheme;
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onBlur);
+      window.removeEventListener('blur', onBlur);
+      if(!opened && document.visibilityState === 'visible'){ attempt(); }
+    }, 1500);
+  }
+  attempt();
 }
 
 /* SECTION: reveal */
