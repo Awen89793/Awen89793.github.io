@@ -1,103 +1,335 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>关于 Awen</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于 Awen</title>
+<style>
+/* SECTION: base */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--bg-soft:#0c101a;
+  --card:rgba(255,255,255,.045);--card-border:rgba(255,255,255,.09);
+  --ink:#eef2f8;--ink-soft:#9aa5b8;
+  --cyan:#4fd8eb;--violet:#8b7cf6;--blue:#3f8cff;
+  --grad:linear-gradient(100deg,#4fd8eb,#3f8cff 45%,#8b7cf6);
+  --radius:20px;--sidebar-w:248px;
+}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.75;min-height:100vh;overflow-x:clip}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}
+::selection{background:rgba(79,216,235,.3)}
+
+/* SECTION: background */
+.bg-layer{position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(ellipse 80% 55% at 70% -10%,rgba(63,140,255,.14),transparent 60%),
+  radial-gradient(ellipse 60% 50% at 10% 110%,rgba(139,124,246,.12),transparent 60%),var(--bg)}
+.bg-grid{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 75%)}
+.bg-blobs{position:fixed;inset:0;z-index:-1;pointer-events:none;filter:blur(70px);opacity:.55}
+.blob{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.blob-1{width:44vmax;height:44vmax;left:-12vmax;top:-14vmax;
+  background:radial-gradient(circle,rgba(63,140,255,.5),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.blob-2{width:36vmax;height:36vmax;right:-10vmax;top:18vh;
+  background:radial-gradient(circle,rgba(139,124,246,.45),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.blob-3{width:30vmax;height:30vmax;left:24vw;bottom:-14vmax;
+  background:radial-gradient(circle,rgba(79,216,235,.35),transparent 65%);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-7vmax,-6vmax) scale(.9)}}
+@keyframes drift3{to{transform:translate(6vmax,-8vmax) scale(1.15)}}
+
+/* SECTION: sidebar */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);z-index:60;
+  display:flex;flex-direction:column;padding:28px 20px;
+  background:rgba(10,13,22,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-right:1px solid var(--card-border);transition:transform .3s ease}
+.sidebar-header{display:flex;align-items:center;gap:12px;padding:4px 8px 24px;border-bottom:1px solid var(--card-border)}
+.avatar-mini-wrap{position:relative;width:44px;height:44px;flex:none;border-radius:50%;padding:2px;background:var(--grad)}
+.avatar-mini-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--bg-soft);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--cyan)}
+.sidebar-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.logo{font-size:20px;font-weight:800;letter-spacing:1px;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-sub{display:block;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--ink-soft);-webkit-text-fill-color:var(--ink-soft)}
+.nav-links{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:6px}
+.nav-links a{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:46px;
+  border-radius:12px;color:var(--ink-soft);font-size:15px;font-weight:600;
+  border:1px solid transparent;transition:all .2s}
+.nav-links a .nav-ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.nav-links a.active{color:var(--ink);background:linear-gradient(100deg,rgba(79,216,235,.12),rgba(139,124,246,.12));
+  border-color:rgba(79,216,235,.25)}
+.nav-links a.active::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--grad);margin-left:-6px}
+.sidebar-foot{margin-top:auto;padding:16px 8px 0;border-top:1px solid var(--card-border);font-size:12px;color:var(--ink-soft)}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:6px;
+  box-shadow:0 0 8px rgba(61,220,132,.8);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.menu-toggle{display:none;position:fixed;top:16px;left:16px;z-index:70;
+  width:46px;height:46px;border-radius:14px;font-size:20px;
+  background:rgba(12,16,26,.8);backdrop-filter:blur(12px);border:1px solid var(--card-border)}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(4,6,10,.6);opacity:0;transition:opacity .3s}
+.sidebar-overlay.show{display:block;opacity:1}
+
+/* SECTION: layout */
+main{margin-left:var(--sidebar-w);padding:0 clamp(20px,5vw,64px)}
+.wrap{max-width:880px;margin:0 auto}
+
+/* SECTION: hero */
+.hero{padding:96px 0 28px;display:flex;flex-direction:column;align-items:flex-start}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;letter-spacing:1px;color:var(--cyan);
+  border:1px solid rgba(79,216,235,.3);border-radius:999px;padding:6px 16px;
+  background:rgba(79,216,235,.07);margin-bottom:24px}
+.avatar-ring{position:relative;width:96px;height:96px;margin-bottom:22px}
+.avatar-ring::before{content:"";position:absolute;inset:-4px;border-radius:50%;
+  background:conic-gradient(from 0deg,#4fd8eb,#3f8cff,#8b7cf6,#4fd8eb);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar-core{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--bg-soft);
+  display:flex;align-items:center;justify-content:center;
+  font-size:34px;font-weight:800;color:var(--cyan);border:3px solid var(--bg)}
+.avatar{width:100%;height:100%;object-fit:cover}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.3}
+.hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:10px;font-size:clamp(15px,2.2vw,18px);color:var(--ink-soft)}
+
+/* SECTION: cards */
+.section{padding:24px 0}
+.sec-label{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-num{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:2px}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--card-border),transparent)}
+.card{position:relative;border-radius:var(--radius);padding:30px;
+  background:var(--card);border:1px solid var(--card-border);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  overflow:hidden;transition:transform .3s,border-color .3s}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,216,235,.09),transparent 65%)}
+.card:hover{transform:translateY(-4px);border-color:rgba(79,216,235,.3)}
+.card:hover::before{opacity:1}
+.card-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.card-ico{width:46px;height:46px;border-radius:14px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(79,216,235,.16),rgba(139,124,246,.16));
+  border:1px solid rgba(79,216,235,.25)}
+.card-ico svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.8}
+.card h2{font-size:21px;font-weight:800}
+.card p{color:var(--ink-soft);font-size:15.5px;margin-bottom:12px}
+.card p:last-child{margin-bottom:0}
+.card p strong{color:var(--ink);font-weight:600}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12.5px;
+  padding:5px 12px;border-radius:8px;color:var(--cyan);
+  background:rgba(79,216,235,.08);border:1px solid rgba(79,216,235,.2)}
+
+/* SECTION: learning-grid */
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin:18px 0}
+.learn-item{position:relative;display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:18px;min-width:0;
+  background:rgba(255,255,255,.03);border:1px solid var(--card-border);transition:all .25s}
+.learn-item:hover{border-color:rgba(79,216,235,.35);transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(63,140,255,.12)}
+.learn-ico{width:38px;height:38px;border-radius:11px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(79,216,235,.16),rgba(139,124,246,.16));
+  border:1px solid rgba(79,216,235,.25)}
+.learn-ico svg{width:19px;height:19px;stroke:var(--cyan);fill:none;stroke-width:1.8}
+.learn-name{font-size:15px;font-weight:700}
+.learn-state{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:1px;
+  padding:2px 10px;border-radius:999px;color:#3ddc84;
+  background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.3)}
+
+/* SECTION: footer */
+footer{margin-top:40px;padding:30px 0 42px;border-top:1px solid var(--card-border);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:13.5px;color:var(--ink-soft)}
+footer .gh{display:inline-flex;align-items:center;gap:8px}
+footer .gh svg{width:17px;height:17px;fill:var(--ink-soft)}
+
+/* SECTION: reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* SECTION: responsive */
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .menu-toggle{display:flex;align-items:center;justify-content:center}
+  main{margin-left:0}
+  .hero{padding-top:92px}
+}
+@media (max-width:520px){.card{padding:24px 20px}.learn-item{padding:16px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
-  <div class="bg-layer"></div>
-  <div class="bg-blobs">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
 
-  <button class="menu-toggle" aria-label="打开菜单">☰</button>
-  <div class="sidebar-overlay"></div>
+<!-- SECTION: background -->
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
 
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <img src="avatar.png" alt="Awen 头像" class="sidebar-avatar">
-      <a href="index.html" class="logo">Awen</a>
+<button class="menu-toggle" aria-label="打开菜单">☰</button>
+<div class="sidebar-overlay"></div>
+
+<!-- SECTION: sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="avatar-mini-wrap">
+      <div class="avatar-mini-inner">
+        <span>A</span>
+        <img src="avatar.png" alt="Awen 头像" class="sidebar-avatar" data-avatar>
+      </div>
     </div>
-    <ul class="nav-links">
-      <li><a href="index.html">主页</a></li>
-      <li><a href="about.html" class="active">关于</a></li>
-      <li><a href="works.html">作品</a></li>
-      <li><a href="contact.html">联系</a></li>
-    </ul>
-  </aside>
+    <a href="index.html" class="logo">Awen<span class="logo-sub">PERSONAL SITE</span></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>主页</a></li>
+    <li><a href="about.html" class="active"><svg class="nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>关于</a></li>
+    <li><a href="works.html"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>作品</a></li>
+    <li><a href="contact.html"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>联系</a></li>
+  </ul>
+  <div class="sidebar-foot"><span class="status-dot"></span>网站持续建设中</div>
+</aside>
 
-  <main>
+<main>
+  <div class="wrap">
+
+    <!-- SECTION: hero -->
     <div class="hero reveal">
-      <img src="avatar.png" alt="Awen 头像" class="avatar">
-      <h1>关于我</h1>
+      <span class="hero-badge"><span class="status-dot"></span>ABOUT ME</span>
+      <div class="avatar-ring">
+        <div class="avatar-core">
+          <span>A</span>
+          <img src="avatar.png" alt="Awen 头像" class="avatar" data-avatar>
+        </div>
+      </div>
+      <h1>关于<span class="grad">我</span></h1>
       <p>我是 Awen，一名互联网新手</p>
     </div>
 
+    <!-- SECTION: bio -->
     <div class="section reveal">
-      <h2>个人简介</h2>
-      <p>你好，我是 Awen，目前刚开始接触互联网相关技术。这个网站是我学习网页搭建、HTML、CSS 和 GitHub Pages 的实践项目。</p>
-      <p>虽然现在内容还比较简单，但我会持续更新，逐步完善主页、关于页、作品页和联系页。</p>
+      <div class="sec-label"><span class="sec-num">01 /</span><span class="sec-line"></span></div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+          <h2>个人简介</h2>
+        </div>
+        <p>你好，我是 <strong>Awen</strong>，目前刚开始接触互联网相关技术。这个网站是我学习<strong>网页搭建、HTML、CSS 和 GitHub Pages</strong> 的实践项目。</p>
+        <p>虽然现在内容还比较简单，但我会持续更新，逐步完善主页、关于页、作品页和联系页。</p>
+        <div class="chip-row">
+          <span class="chip">互联网新手</span>
+          <span class="chip">边学边做</span>
+          <span class="chip">持续更新</span>
+        </div>
+      </div>
     </div>
 
+    <!-- SECTION: learning -->
     <div class="section reveal">
-      <h2>学习方向</h2>
-      <p>目前主要在学习网页基础、个人网站搭建、GitHub 使用和前端入门知识。未来也会尝试记录更多学习过程和项目经验。</p>
+      <div class="sec-label"><span class="sec-num">02 /</span><span class="sec-line"></span></div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+          <h2>学习方向</h2>
+        </div>
+        <p>目前主要在学习以下内容，未来也会尝试记录更多学习过程和项目经验。</p>
+        <div class="learn-grid">
+          <div class="learn-item">
+            <span class="learn-ico"><svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span>
+            <span class="learn-name">网页基础</span>
+            <span class="learn-state">学习中</span>
+          </div>
+          <div class="learn-item">
+            <span class="learn-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18z"/></svg></span>
+            <span class="learn-name">个人网站搭建</span>
+            <span class="learn-state">学习中</span>
+          </div>
+          <div class="learn-item">
+            <span class="learn-ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-4 4.5-9 4.5"/></svg></span>
+            <span class="learn-name">GitHub 使用</span>
+            <span class="learn-state">学习中</span>
+          </div>
+          <div class="learn-item">
+            <span class="learn-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span>
+            <span class="learn-name">前端入门</span>
+            <span class="learn-state">学习中</span>
+          </div>
+        </div>
+        <p>每一步都会记录在这个网站里，欢迎常来看看。</p>
+      </div>
     </div>
-  </main>
 
-  <footer class="reveal">
-    <p>© 2026 Awen 的个人网站
-         代码由github托管</p>
-  </footer>
+    <!-- SECTION: footer -->
+    <footer class="reveal">
+      <p>© 2026 Awen 的个人网站</p>
+      <span class="gh"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>代码由 GitHub 托管</span>
+    </footer>
 
-  <script>
-    const menuToggle = document.querySelector('.menu-toggle');
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
+  </div>
+</main>
 
-    function openSidebar() {
-      sidebar.classList.add('open');
-      overlay.classList.add('show');
-    }
+<script>
+/* SECTION: avatar-fallback */
+document.querySelectorAll('[data-avatar]').forEach(function(img){
+  function fallback(){ img.style.display = 'none'; }
+  img.addEventListener('error', fallback);
+  if(img.complete && img.naturalWidth === 0){ fallback(); }
+  img.style.position = 'absolute';
+  img.style.inset = '0';
+});
 
-    function closeSidebar() {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('show');
-    }
+/* SECTION: sidebar */
+const menuToggle = document.querySelector('.menu-toggle');
+const sidebar = document.querySelector('.sidebar');
+const overlay = document.querySelector('.sidebar-overlay');
+function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
+function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+menuToggle.addEventListener('click', () => {
+  sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+});
+overlay.addEventListener('click', closeSidebar);
 
-    menuToggle.addEventListener('click', () => {
-      if (sidebar.classList.contains('open')) {
-        closeSidebar();
-      } else {
-        openSidebar();
+/* SECTION: card-glow */
+document.querySelectorAll('.card').forEach(function(card){
+  card.addEventListener('pointermove', function(e){
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+  });
+});
+
+/* SECTION: reveal */
+const revealElements = document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){
+  let delay = 0;
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        const el = entry.target;
+        setTimeout(function(){ el.classList.add('visible'); }, delay);
+        delay += 120;
+        setTimeout(function(){ delay = 0; }, 400);
+        io.unobserve(el);
       }
     });
-
-    overlay.addEventListener('click', closeSidebar);
-
-    const revealElements = document.querySelectorAll('.reveal');
-
-    function checkReveal() {
-      const trigger = window.innerHeight * 0.92;
-
-      revealElements.forEach((el, index) => {
-        const top = el.getBoundingClientRect().top;
-
-        if (top < trigger) {
-          setTimeout(() => {
-            el.classList.add('visible');
-          }, index * 120);
-        }
-      });
-    }
-
-    window.addEventListener('scroll', checkReveal);
-    window.addEventListener('load', checkReveal);
-    checkReveal();
-  </script>
+  }, {threshold:.12});
+  revealElements.forEach(function(el){ io.observe(el); });
+}else{
+  revealElements.forEach(function(el){ el.classList.add('visible'); });
+}
+</script>
 </body>
 </html>
